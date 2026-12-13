@@ -20,6 +20,8 @@ import { SettingsPanel } from './components/UI/SettingsPanel'
 import { Popup } from './components/Map/Popup'
 import { GooglePhotosButton, GooglePhotoMarkers, PhotoActionDialog } from './components/GooglePhotos'
 import { useAuthStore, useUIStore, useSettingsStore } from './store'
+import { ChangesModal } from './components/UI/ChangesModal'
+import { initializeAppUpdates, showChangesAfterUpdate } from './lib/appUpdate'
 
 function App() {
   const initAuth = useAuthStore(state => state.initAuth)
@@ -31,6 +33,11 @@ function App() {
   const fontScale = useSettingsStore(state => state.fontScale)
   // Base size is 14px, scale it based on setting
   const baseFontSize = 14 * fontScale / 100
+
+  useEffect(() => {
+    initializeAppUpdates()
+    showChangesAfterUpdate()
+  }, [])
 
   useEffect(() => {
     const cleanup = initAuth()
@@ -64,6 +71,7 @@ function App() {
       <InfoButton />
       <SettingsPanel />
       <PhotoActionDialog />
+      <ChangesModal />
       <AnimatePresence>
         {spotFormOpen && (
           <AddSpotForm

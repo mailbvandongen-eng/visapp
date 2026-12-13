@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Info, X, FileText, BookOpen, Map, Navigation, Fish, Cloud, MapPin } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useUIStore } from '../../store'
+import { currentVersion } from '../../lib/appUpdate'
 
 type TabType = 'info' | 'functies' | 'handleiding'
 
@@ -37,7 +38,7 @@ export function InfoButton() {
           >
             {/* Header - orange bg, white text */}
             <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-orange-500 to-orange-600">
-              <span className="font-medium text-white">VisApp NL v1.2.5</span>
+              <span className="font-medium text-white">VisApp NL v{currentVersion}</span>
               <button
                 onClick={toggleInfoPanel}
                 className="p-1 rounded bg-orange-400/50 hover:bg-orange-400 transition-colors border-0 outline-none"
@@ -73,7 +74,7 @@ export function InfoButton() {
               {/* Version Footer */}
               <section className="pt-2 border-t border-gray-200 space-y-2">
                 <p className="text-xs text-gray-400 text-center">
-                  VisApp NL v1.2.5 - Voor jou en je vismaat
+                  VisApp NL v{currentVersion} - Voor jou en je vismaat
                 </p>
               </section>
             </div>
@@ -141,7 +142,7 @@ function FunctiesTab() {
           Kaartlagen
         </h3>
         <ul className="text-gray-600 space-y-1 text-xs">
-          <li><strong>Achtergrond:</strong> CartoDB, OpenStreetMap, Luchtfoto</li>
+          <li><strong>Achtergrond:</strong> Esri lichtgrijs, OpenStreetMap, Luchtfoto</li>
           <li><strong>Aanlegsteigers:</strong> Marina's en aanmeerplekken</li>
           <li><strong>Boothellingen:</strong> Plekken om je boot te water te laten</li>
           <li><strong>Dieptekaart:</strong> Waterdiepte informatie</li>

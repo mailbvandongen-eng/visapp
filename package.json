@@ -1,13 +1,14 @@
 {
   "name": "visapp",
   "private": true,
-  "version": "1.2.41",
+  "version": "1.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && firebase deploy"
+    "deploy": "npm run build && firebase deploy",
+    "test": "node scripts/test-app-update.mjs"
   },
   "devDependencies": {
     "@types/react": "^18.3.27",

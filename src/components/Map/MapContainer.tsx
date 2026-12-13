@@ -34,16 +34,28 @@ export function MapContainer() {
 
     console.log('Background setting:', bgSetting)
 
-    // CartoDB Positron (Light) - clean light grey map
+    // Lichte kaart: Esri lichtgrijs (gratis, zonder sleutel; zelfde kaart als Detect en de Steentijdatlas).
+    // Carto vraagt sinds december 2026 een sleutel en toonde "API KEY REQUIRED".
+    // De naam 'CartoDB Light' blijft de interne sleutel, zodat opgeslagen instellingen blijven werken.
     const cartoLightLayer = new TileLayer({
       properties: { title: 'CartoDB Light', type: 'base' },
       visible: showCartoLight,
       source: new XYZ({
-        url: 'https://{a-d}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-        attributions: '© OpenStreetMap contributors © CARTO',
-        maxZoom: 20
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        attributions: 'Kaart © Esri, HERE, Garmin, © OpenStreetMap contributors',
+        maxZoom: 16
       })
     })
+    // Plaatsnamen bij de lichte kaart; gaat mee aan en uit met de lichte kaart
+    const lightLabelsLayer = new TileLayer({
+      properties: { title: 'Light Labels', type: 'overlay' },
+      visible: showCartoLight,
+      source: new XYZ({
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        maxZoom: 16
+      })
+    })
+    cartoLightLayer.on('change:visible', () => lightLabelsLayer.setVisible(cartoLightLayer.getVisible()))
 
     // OpenTopoMap - terrain with hillshade and blue water
     const terreinLayer = new TileLayer({
@@ -79,13 +91,14 @@ export function MapContainer() {
       properties: { title: 'Labels Overlay', type: 'overlay' },
       visible: showSatellite,
       source: new XYZ({
-        url: 'https://{a-d}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png',
-        attributions: '© OpenStreetMap contributors © CARTO'
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        attributions: 'Namen © Esri'
       })
     })
 
     // Add layers in correct order (first added = bottom)
     map.addLayer(cartoLightLayer)
+    map.addLayer(lightLabelsLayer)
     map.addLayer(terreinLayer)
     map.addLayer(osmLayer)
     map.addLayer(satelliteLayer)

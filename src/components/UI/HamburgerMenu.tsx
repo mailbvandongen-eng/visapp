@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Menu, X, Info, Settings, LogOut, User, Fish } from 'lucide-react'
+import { Menu, X, Info, Settings, LogOut, User, Fish, RefreshCw } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useUIStore, useSettingsStore } from '../../store'
 import { useAuthStore } from '../../store/authStore'
+import { currentVersion, useAppUpdateStore, applyUpdate } from '../../lib/appUpdate'
 
 // Google logo SVG component
 function GoogleLogo({ size = 18 }: { size?: number }) {
@@ -34,6 +35,9 @@ export function HamburgerMenu() {
   const { user, loading, signInWithGoogle, logout } = useAuthStore()
   const showCatchButton = useSettingsStore(state => state.showCatchButton)
   const setShowCatchButton = useSettingsStore(state => state.setShowCatchButton)
+  const updateAvailable = useAppUpdateStore(s => s.updateAvailable)
+  const updateMessage = useAppUpdateStore(s => s.message)
+  const openChanges = useAppUpdateStore(s => s.openChanges)
 
   // Safe top position for mobile browsers (accounts for notch/status bar)
   const safeTopStyle = { top: 'max(0.5rem, env(safe-area-inset-top, 0.5rem))' }
@@ -74,7 +78,11 @@ export function HamburgerMenu() {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         title="Menu"
+        aria-label={updateAvailable ? 'Menu, nieuwe versie beschikbaar' : 'Menu'}
       >
+        {updateAvailable && !isOpen && (
+          <span data-testid="update-bolletje" className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-orange-500 border-2 border-white" />
+        )}
         {isOpen ? (
           <X size={22} className="text-white" />
         ) : (
@@ -109,6 +117,20 @@ export function HamburgerMenu() {
               <div className="flex items-center justify-between gap-2 px-3 py-2 bg-orange-500">
                 <span className="font-medium text-white text-sm">Menu</span>
               </div>
+
+              {updateAvailable && (
+                <button
+                  data-testid="bijwerken"
+                  onClick={() => { if (applyUpdate()) closeMenu() }}
+                  className="w-full min-h-[44px] px-3 py-2.5 text-left flex items-center gap-3 border-0 outline-none bg-orange-50 hover:bg-orange-100 text-orange-700 text-sm font-medium border-b border-orange-100"
+                >
+                  <RefreshCw size={18} className="text-orange-500" />
+                  <span>Nieuwe versie · bijwerken</span>
+                </button>
+              )}
+              {updateMessage && (
+                <div className="px-3 py-2 text-xs text-orange-700 bg-orange-50 border-b border-orange-100">{updateMessage}</div>
+              )}
 
               {/* Google Login / Profile Section */}
               {loading ? (
@@ -203,9 +225,13 @@ export function HamburgerMenu() {
               </div>
 
               {/* Version Footer */}
-              <div className="px-3 py-1.5 bg-gray-50 text-center text-gray-400 text-xs">
-                VisApp NL v1.2.5
-              </div>
+              <button
+                data-testid="versie"
+                onClick={() => { closeMenu(); openChanges() }}
+                className="w-full min-h-[44px] px-3 py-1.5 bg-gray-50 hover:bg-gray-100 text-center text-gray-400 text-xs border-0 outline-none"
+              >
+                VisApp NL v{currentVersion} · wijzigingen
+              </button>
             </motion.div>
           </>
         )}
